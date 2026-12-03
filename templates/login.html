@@ -1,0 +1,100 @@
+{% load static %} <!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Sign In | Naveen Balaji Institution</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <script defer src="{% static 'js/app.js' %}"></script>
+  </head>
+  <body class="login-body">
+    <div class="login-orb orb-a"></div>
+    <div class="login-orb orb-b"></div>
+    <main class="login-layout">
+      <section class="login-showcase">
+        <a class="brand brand-light" href="#"
+          ><span class="brand-mark">NB</span
+          ><span><b>Naveen Balaji</b><small>INSTITUTION PORTAL</small></span></a
+        >
+        <div class="showcase-copy">
+          <div class="pill">
+            <span class="status-dot"></span> YOUR CAMPUS, CONNECTED
+          </div>
+          <h1>
+            Every student.<br /><span>Every milestone.</span><br />One place.
+          </h1>
+          <p>
+            A smarter way to manage admissions, courses and fee records—with
+            clarity at every step.
+          </p>
+          <div class="showcase-stats">
+            <div><b>01</b><span>Student records</span></div>
+            <div><b>02</b><span>Course insights</span></div>
+            <div><b>03</b><span>Fee tracking</span></div>
+          </div>
+        </div>
+        <div class="showcase-footer">
+          Built for better learning administration <span>✦</span>
+        </div>
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+          <div class="login-symbol">✦</div>
+          <span class="eyebrow">WELCOME BACK</span>
+          <h2>Sign in to your portal</h2>
+          <p class="muted">Enter your administrator credentials to continue.</p>
+          {% if error %}
+          <div class="notice error">{{ error }}</div>
+          {% endif %}
+          <form method="post" class="login-form" novalidate>
+            {% csrf_token %}<label for="username">Username or email</label
+            ><input
+              id="username"
+              name="username"
+              class="form-control"
+              autocomplete="username"
+              placeholder="Enter your username"
+              required
+            /><label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                class="form-control"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              /><button
+                type="button"
+                class="toggle-password"
+                data-toggle-password="password"
+              >
+                Show
+              </button>
+            </div>
+            <div class="form-meta">
+              <label class="check-label"
+                ><input type="checkbox" name="remember" id="remember" /> Keep me
+                signed in</label
+              ><span>Secure admin access</span>
+            </div>
+            <button class="btn btn-primary btn-wide" type="submit">
+              Sign in securely <span>→</span>
+            </button>
+          </form>
+          <div class="security-note">
+            <span>▣</span> Protected session · Private administrator area
+          </div>
+        </div>
+        <div class="login-copyright">
+          © {% now "Y" %} Naveen Balaji Institution
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

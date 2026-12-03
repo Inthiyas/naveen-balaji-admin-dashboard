@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Dashboard | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Dashboard overview{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="welcome-row">
+  <div>
+    <div class="eyebrow">YOUR INSTITUTION AT A GLANCE · {% now "l, j F Y" %}</div>
+    <h1>{{ greeting }}, {{ request.session.admin_username|default:"Admin"|capfirst }} <span class="wave">✦</span></h1>
+    <p class="muted">{{ month_new_students }} new admission{{ month_new_students|pluralize }} and ₹{{ month_collected|inr:0 }} collected this month.</p>
+  </div>
+  <div class="button-row">
+    <a class="btn btn-secondary" href="{% url 'payment_add' %}">₹ Record payment</a>
+    <a class="btn btn-primary" href="{% url 'student_add' %}">＋ Add student</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue">♙</span></div><div class="stat-value" data-count="{{ student_count }}">{{ student_count }}</div><div class="stat-foot"><span class="mini-dot blue-dot"></span> {{ active_students }} active · {{ fully_paid }} fully paid</div><div class="card-glow"></div></div>
+  <div class="stat-card"><div class="stat-top"><span>Courses</span><span class="stat-icon violet">▤</span></div><div class="stat-value" data-count="{{ course_count }}">{{ course_count }}</div><div class="stat-foot"><span class="mini-dot violet-dot"></span> {{ active_courses }} currently active</div><div class="card-glow violet-glow"></div></div>
+  <div class="stat-card"><div class="stat-top"><span>Fees collected</span><span class="stat-icon green">₹</span></div><div class="stat-value money-value">₹{{ fees_collected|inr:0 }}</div><div class="stat-foot"><span class="mini-dot green-dot"></span> {{ collection_rate }}% of ₹{{ fees_expected|inr:0 }} expected</div><div class="meter"><i style="width:{{ collection_rate }}%"></i></div><div class="card-glow green-glow"></div></div>
+  <div class="stat-card"><div class="stat-top"><span>Pending fees</span><span class="stat-icon amber">◷</span></div><div class="stat-value money-value">₹{{ pending_total|inr:0 }}</div><div class="stat-foot"><span class="mini-dot amber-dot"></span> Outstanding from current students</div><div class="card-glow amber-glow"></div></div>
+</div>
+
+<div class="content-grid">
+  <section class="panel chart-panel wide-panel">
+    <div class="panel-heading"><div><h3>Monthly collections</h3><p class="muted">Fees received over the last 12 months</p></div><span class="panel-badge">TREND</span></div>
+    <div class="chart-wrap"><canvas id="monthlyChart" aria-label="Monthly fee collections chart"></canvas></div>
+  </section>
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><h3>Payment summary</h3><p class="muted">Collected vs outstanding</p></div><span class="panel-badge">FEES</span></div>
+    <div class="chart-wrap donut-wrap"><canvas id="paymentChart" aria-label="Collected versus pending chart"></canvas><div class="donut-center"><b>{{ collection_rate }}%</b><small>collected</small></div></div>
+    <div class="chart-legend"><span><i class="legend-dot collected"></i>Collected</span><span><i class="legend-dot pending"></i>Pending</span></div>
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><h3>Enrolment by course</h3><p class="muted">Students in each course</p></div><a class="text-link" href="{% url 'reports' %}">Full report →</a></div>
+    <div class="chart-wrap"><canvas id="enrollmentChart" aria-label="Enrolment by course chart"></canvas></div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Follow up on fees</h3><p class="muted">Active students with the largest balances</p></div><span class="panel-badge amber-badge">DUE</span></div>
+    <ul class="rank-list">
+      {% for s in top_pending %}
+      <li><a href="{% url 'student_detail' s.student_id %}"><span class="person-avatar">{{ s.full_name|initials }}</span><span class="rank-main"><b>{{ s.full_name }}</b><small>{{ s.course_name }} · {{ s.paid_percent }}% paid</small><span class="meter thin"><i style="width:{{ s.paid_percent }}%"></i></span></span><span class="rank-amount">₹{{ s.pending_balance|inr:0 }}</span></a></li>
+      {% empty %}
+      <li class="empty-inline">✓ No pending fees. Everyone is paid up.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="panel table-panel wide-panel">
+    <div class="panel-heading"><div><h3>Recently admitted students</h3><p class="muted">Latest records in your portal</p></div><a class="text-link" href="{% url 'students' %}">View all →</a></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>STUDENT</th><th>COURSE</th><th>ADMISSION</th><th>FEES</th><th>STATUS</th><th></th></tr></thead>
+      <tbody>
+      {% for s in recent_students %}
+      <tr><td><div class="person-cell"><span class="person-avatar">{{ s.full_name|initials }}</span><div><b>{{ s.full_name }}</b><small>{{ s.student_id }}</small></div></div></td><td>{{ s.course_name }}</td><td>{{ s.admission_date }}</td><td><span class="fee-chip fee-{{ s.fee_status|lower }}">{{ s.fee_status }}</span></td><td><span class="badge {% if s.status == 'Active' %}badge-success{% else %}badge-muted{% endif %}">{{ s.status }}</span></td><td><a class="row-link" href="{% url 'student_detail' s.student_id %}" aria-label="Open {{ s.full_name }}">↗</a></td></tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><span>✧</span><b>No student records yet</b><p>Add a course, then your first student.</p><a class="btn btn-secondary" href="{% url 'student_add' %}">Add first student</a></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Recent activity</h3><p class="muted">What changed lately</p></div><a class="text-link" href="{% url 'activity' %}">All →</a></div>
+    <ul class="activity-feed">
+      {% for a in activity %}
+      <li class="act-{{ a.entity }}"><i></i><div><b>{{ a.summary }}</b><small>{{ a.created_at }}</small></div></li>
+      {% empty %}
+      <li class="empty-inline">No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.Chart) return;
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  const inr = v => "₹" + Number(v).toLocaleString("en-IN");
+  const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, animation: { duration: 900 } };
+  const axes = { x: { grid: { display: false }, ticks: { color: "#8490a6" } }, y: { beginAtZero: true, grid: { color: "#edf0f6" }, ticks: { color: "#8490a6" } } };
+  new Chart(document.getElementById("monthlyChart"), { type: "line", data: { labels: d.monthly.labels, datasets: [{ data: d.monthly.values, borderColor: "#4169f5", backgroundColor: "rgba(65,105,245,.12)", fill: true, tension: .35, pointRadius: 3, pointBackgroundColor: "#4169f5" }] }, options: { ...base, scales: { ...axes, y: { ...axes.y, ticks: { ...axes.y.ticks, callback: inr } } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => inr(c.raw) } } } } });
+  new Chart(document.getElementById("paymentChart"), { type: "doughnut", data: { labels: ["Collected", "Pending"], datasets: [{ data: [d.collected, d.pending], backgroundColor: ["#35b98a", "#f4b74d"], borderWidth: 0, hoverOffset: 7 }] }, options: { ...base, cutout: "76%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.label + ": " + inr(c.raw) } } } } });
+  new Chart(document.getElementById("enrollmentChart"), { type: "bar", data: { labels: d.courseLabels, datasets: [{ data: d.courseCounts, backgroundColor: "#5278f6", borderRadius: 7, maxBarThickness: 34 }] }, options: { ...base, scales: { ...axes, y: { ...axes.y, ticks: { ...axes.y.ticks, precision: 0 } } } } });
+});
+</script>
+{% endblock %}

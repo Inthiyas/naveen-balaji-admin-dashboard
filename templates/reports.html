@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Reports | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Reports & insights{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">ANALYTICS</div><h1>Reports</h1><p class="muted">Revenue mapped by course, payment method and student profile.</p></div>
+  <button class="btn btn-secondary" type="button" data-print>Print report ⤓</button>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Expected fees</span><span class="stat-icon blue">Σ</span></div><div class="stat-value money-value">₹{{ totals.expected|inr:0 }}</div><div class="stat-foot">{{ totals.enrolled_count }} students · {{ totals.active_count }} active</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Collected</span><span class="stat-icon green">₹</span></div><div class="stat-value money-value">₹{{ totals.collected|inr:0 }}</div><div class="stat-foot">{{ totals.collection_rate }}% collection rate</div><div class="meter"><i style="width:{{ totals.collection_rate }}%"></i></div></div>
+  <div class="stat-card"><div class="stat-top"><span>Pending</span><span class="stat-icon amber">◷</span></div><div class="stat-value money-value">₹{{ totals.pending|inr:0 }}</div><div class="stat-foot">Still to collect</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Admissions</span><span class="stat-icon violet">✦</span></div><div class="stat-value">{{ admission_counts.Approved|default:0 }}</div><div class="stat-foot">approved · {{ admission_counts.Pending|default:0 }} pending · {{ admission_counts.Cancelled|default:0 }} cancelled</div></div>
+</div>
+
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Course revenue map</h3><p class="muted">Course → students → payments</p></div></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>COURSE</th><th>STUDENTS</th><th>SEATS</th><th>EXPECTED</th><th>COLLECTED</th><th>PENDING</th><th>RATE</th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+    <tr><td><a href="{% url 'course_detail' c.course_id %}"><b>{{ c.course_name }}</b></a><small class="subline">{{ c.course_id }} · ₹{{ c.course_fee|inr:0 }}</small></td><td>{{ c.enrolled_count }} <small class="muted">({{ c.active_count }} active)</small></td><td>{% if c.capacity %}{{ c.enrolled_count }}/{{ c.capacity }}{% else %}—{% endif %}</td><td>₹{{ c.expected|inr:0 }}</td><td class="paid-cell">₹{{ c.collected|inr:0 }}</td><td class="pending-cell">₹{{ c.pending|inr:0 }}</td><td class="progress-cell"><span class="meter thin"><i style="width:{{ c.collection_rate }}%"></i></span><small>{{ c.collection_rate }}%</small></td></tr>
+    {% empty %}
+    <tr><td colspan="7" class="muted">No courses yet.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if courses %}<tfoot><tr><th>TOTAL</th><th>{{ totals.enrolled_count }}</th><th></th><th>₹{{ totals.expected|inr:0 }}</th><th>₹{{ totals.collected|inr:0 }}</th><th>₹{{ totals.pending|inr:0 }}</th><th>{{ totals.collection_rate }}%</th></tr></tfoot>{% endif %}
+  </table></div>
+</section>
+
+<div class="content-grid">
+  <section class="panel chart-panel wide-panel"><div class="panel-heading"><div><h3>Collected vs pending by course</h3></div></div><div class="chart-wrap"><canvas id="courseRevenue" aria-label="Revenue by course chart"></canvas></div></section>
+  <section class="panel chart-panel"><div class="panel-heading"><div><h3>Payment methods</h3></div></div><div class="chart-wrap"><canvas id="methodChart" aria-label="Payment methods chart"></canvas></div>
+    <ul class="legend-list">{% for m in methods %}<li><span>{{ m.method }}</span><b>₹{{ m.total|inr:0 }}</b><small>{{ m.count }} payment{{ m.count|pluralize }}</small></li>{% empty %}<li class="muted">No payments yet.</li>{% endfor %}</ul>
+  </section>
+</div>
+<div class="content-grid">
+  <section class="panel chart-panel wide-panel"><div class="panel-heading"><div><h3>Monthly collections</h3><p class="muted">Last 12 months</p></div></div><div class="chart-wrap"><canvas id="monthlyChart" aria-label="Monthly collections chart"></canvas></div></section>
+  <section class="panel chart-panel"><div class="panel-heading"><div><h3>Students by city</h3><p class="muted">Where students come from</p></div></div><div class="chart-wrap"><canvas id="cityChart" aria-label="Students by city chart"></canvas></div></section>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.Chart) return;
+  const d = JSON.parse(document.getElementById("chart-data").textContent);
+  const inr = v => "₹" + Number(v).toLocaleString("en-IN");
+  const palette = ["#4169f5", "#35b98a", "#f4b74d", "#8b5cf6", "#ef6b6b", "#22b8cf", "#94a3b8"];
+  const base = { responsive: true, maintainAspectRatio: false, animation: { duration: 800 } };
+  const grid = { x: { grid: { display: false }, ticks: { color: "#8490a6" } }, y: { beginAtZero: true, grid: { color: "#edf0f6" }, ticks: { color: "#8490a6", callback: inr } } };
+  new Chart(document.getElementById("courseRevenue"), { type: "bar", data: { labels: d.courseLabels, datasets: [
+    { label: "Collected", data: d.courseCollected, backgroundColor: "#35b98a", borderRadius: 6, maxBarThickness: 30 },
+    { label: "Pending", data: d.coursePending, backgroundColor: "#f4b74d", borderRadius: 6, maxBarThickness: 30 }] },
+    options: { ...base, scales: { x: { ...grid.x, stacked: true }, y: { ...grid.y, stacked: true } }, plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ": " + inr(c.raw) } } } } });
+  new Chart(document.getElementById("methodChart"), { type: "doughnut", data: { labels: d.methods.map(m => m.method), datasets: [{ data: d.methods.map(m => m.total), backgroundColor: palette, borderWidth: 0 }] }, options: { ...base, cutout: "70%", plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.label + ": " + inr(c.raw) } } } } });
+  new Chart(document.getElementById("monthlyChart"), { type: "bar", data: { labels: d.monthly.labels, datasets: [{ data: d.monthly.values, backgroundColor: "#4169f5", borderRadius: 6, maxBarThickness: 28 }] }, options: { ...base, scales: grid, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => inr(c.raw) } } } } });
+  new Chart(document.getElementById("cityChart"), { type: "bar", data: { labels: d.cities.map(c => c.city), datasets: [{ data: d.cities.map(c => c.count), backgroundColor: "#8b5cf6", borderRadius: 6 }] }, options: { ...base, indexAxis: "y", scales: { x: { beginAtZero: true, ticks: { precision: 0, color: "#8490a6" }, grid: { color: "#edf0f6" } }, y: { grid: { display: false }, ticks: { color: "#8490a6" } } }, plugins: { legend: { display: false } } } });
+});
+</script>
+{% endblock %}

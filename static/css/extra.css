@@ -1,0 +1,157 @@
+/* Additional components for the upgraded portal. Loaded after style.css. */
+:root {
+    --amber: #d98a0b;
+    --red: #d9534f;
+    --violet: #7c5cf0;
+}
+
+/* Layout helpers */
+.wide-panel { min-width: 0 }
+.content-grid { margin-bottom: 22px }
+.content-grid > .panel { min-width: 0 }
+.button-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.filter-wrap { flex-wrap: wrap }
+.filter-wrap .form-control { width: auto; min-width: 140px; flex: 0 1 auto }
+.filter-wrap .search-field { flex: 1 1 260px }
+
+/* Logout as a POST button */
+.logout-button { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: left; font: inherit; color: inherit }
+
+/* Top-bar search */
+.topbar-search { margin-left: auto; margin-right: 18px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e2e8f2; border-radius: 10px; padding: 0 12px; height: 38px; width: min(300px, 32vw) }
+.topbar-search span { color: var(--muted) }
+.topbar-search input { border: 0; outline: 0; width: 100%; background: transparent; font-size: 13px; color: var(--ink) }
+.topbar-search:focus-within { border-color: #8ea3ff; box-shadow: 0 0 0 4px rgba(65, 105, 245, .1) }
+.topbar-right { margin-left: 0 }
+
+/* Progress meters */
+.meter { display: block; height: 7px; background: #edf1f8; border-radius: 99px; overflow: hidden; margin-top: 12px; position: relative; z-index: 1 }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, #35b98a, #4fd1a5); border-radius: inherit; transition: width .9s cubic-bezier(.2, .8, .2, 1) }
+.meter.thin { height: 5px; margin-top: 6px; min-width: 90px }
+.progress-cell small { color: var(--muted); font-size: 11px; display: block; margin-top: 4px }
+
+/* Fee status chips */
+.fee-chip, .method-chip { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap }
+.fee-paid { background: #e5f7ef; color: var(--green) }
+.fee-partial { background: #fff4de; color: var(--amber) }
+.fee-unpaid { background: #fdecec; color: var(--red) }
+.method-chip { background: #eef2ff; color: var(--blue); font-weight: 600 }
+.badge-info { background: #eaf0ff; color: var(--blue) }
+.badge-danger { background: #fdecec; color: var(--red) }
+.amber-badge { background: #fff4de !important; color: var(--amber) !important }
+
+/* Donut with centred label */
+.donut-wrap { position: relative }
+.donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none }
+.donut-center b { font-family: Manrope, sans-serif; font-size: 26px; color: var(--ink) }
+.donut-center small { color: var(--muted); font-size: 11px }
+
+/* Ranked list (fees to follow up) */
+.rank-list { list-style: none; margin: 0; padding: 0 }
+.rank-list li a { display: flex; align-items: center; gap: 12px; padding: 11px 6px; border-bottom: 1px solid var(--line); border-radius: 8px; transition: background .2s }
+.rank-list li a:hover { background: #f6f8fd }
+.rank-list li:last-child a { border-bottom: 0 }
+.rank-main { flex: 1; min-width: 0 }
+.rank-main b { display: block; font-size: 13px }
+.rank-main small { color: var(--muted); font-size: 11px }
+.rank-amount { font-weight: 700; color: var(--amber); white-space: nowrap }
+.empty-inline { padding: 18px 4px; color: var(--muted); list-style: none }
+
+/* Activity feed / timeline */
+.activity-feed { list-style: none; margin: 0; padding: 0 0 0 6px; position: relative }
+.activity-feed::before { content: ""; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 2px; background: var(--line) }
+.activity-feed li { display: flex; gap: 14px; padding: 9px 0; position: relative }
+.activity-feed li > i { flex: 0 0 10px; height: 10px; margin-top: 4px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 4px #fff; position: relative; z-index: 1 }
+.activity-feed li b { display: block; font-size: 13px; font-weight: 600 }
+.activity-feed li small { color: var(--muted); font-size: 11px }
+.activity-feed.large li { padding: 12px 0 }
+.act-student > i { background: var(--blue) !important }
+.act-payment > i { background: #35b98a !important }
+.act-course > i { background: var(--violet) !important }
+.act-admission > i { background: #f4b74d !important }
+.act-auth > i { background: #94a3b8 !important }
+.activity-feed .empty-inline::before { display: none }
+
+/* Fee ring on profile */
+.ring { --p: 0; width: 130px; height: 130px; margin: 14px auto 18px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#35b98a calc(var(--p) * 1%), #edf1f8 0) }
+.ring > div { width: 100px; height: 100px; border-radius: 50%; background: #fff; display: grid; place-content: center; text-align: center }
+.ring b { font-family: Manrope, sans-serif; font-size: 24px }
+.ring small { color: var(--muted); font-size: 11px }
+
+/* Courses */
+.course-card h3 a:hover { color: var(--blue) }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px }
+.mini-stats small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .06em }
+.stat-value .of { font-size: 16px; color: var(--muted); font-weight: 600 }
+.danger-zone { display: flex; justify-content: space-between; align-items: center; gap: 16px; border: 1px solid #f6d3d3; background: #fffafa; margin-top: 22px; flex-wrap: wrap }
+.btn-danger { background: var(--red); color: #fff; border: 0 }
+.btn-danger:hover { background: #c24440 }
+
+/* Tabs */
+.tab-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap }
+.tab { padding: 8px 14px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: 13px; color: var(--muted) }
+.tab:hover { color: var(--ink) }
+.tab.active { background: var(--blue); color: #fff; border-color: var(--blue) }
+.tab.active .count-pill { background: rgba(255, 255, 255, .25); color: #fff }
+
+/* Tables */
+.inline-form { margin: 0 }
+.form-control.compact { padding: 6px 8px; width: auto; min-width: 110px }
+a.person-cell:hover b { color: var(--blue) }
+.person-cell small { display: block; color: var(--muted); font-size: 11px }
+tfoot th { border-top: 2px solid var(--line); padding-top: 14px; color: var(--ink) }
+.total-badge { background: #e5f7ef; color: var(--green); padding: 8px 14px; border-radius: 10px; font-size: 13px }
+.pager { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 18px 0 4px; color: var(--muted); font-size: 13px }
+
+/* Forms */
+.help-text { color: var(--muted); font-size: 11px; display: block; margin-top: 5px }
+.has-error .form-control { border-color: #f0a3a3 }
+.form-control.flash { border-color: #35b98a; box-shadow: 0 0 0 4px rgba(53, 185, 138, .2) }
+.legend-list { list-style: none; margin: 14px 0 0; padding: 0 }
+.legend-list li { display: grid; grid-template-columns: 1fr auto; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px }
+.legend-list li small { grid-column: 1 / -1; color: var(--muted); font-size: 11px }
+
+/* Receipt */
+.receipt-sign { display: flex; justify-content: flex-end; margin: 34px 0 8px }
+.receipt-sign span { border-top: 1px solid #cdd5e3; padding-top: 6px; min-width: 200px; text-align: center; color: var(--muted); font-size: 12px }
+
+/* Student ID card */
+.id-card-stage { display: grid; place-items: center; padding: 20px 0 40px }
+.id-card { width: 360px; max-width: 100%; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 25px 60px rgba(16, 29, 58, .18); border: 1px solid var(--line) }
+.id-card header { display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: linear-gradient(135deg, #101d3a, #3155de); color: #fff }
+.id-card header b { display: block; font-family: Manrope, sans-serif }
+.id-card header small { opacity: .75; letter-spacing: .12em; font-size: 9px }
+.id-body { display: flex; gap: 16px; padding: 20px 18px 10px }
+.id-photo { flex: 0 0 86px; height: 104px; border-radius: 12px; background: linear-gradient(160deg, #eaf0ff, #dfe7ff); display: grid; place-items: center; font: 800 38px Manrope, sans-serif; color: var(--blue) }
+.id-info h2 { margin: 0; font-size: 18px; font-family: Manrope, sans-serif }
+.id-course { margin: 2px 0 10px; color: var(--blue); font-weight: 600; font-size: 13px }
+.id-info dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: 12px }
+.id-info dt { color: var(--muted) }
+.id-info dd { margin: 0; font-weight: 600 }
+.id-card footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px 16px; border-top: 1px dashed var(--line) }
+.id-barcode { font-family: "Courier New", monospace; letter-spacing: .14em; font-size: 12px; padding: 4px 8px; background: repeating-linear-gradient(90deg, #101d3a 0 2px, transparent 2px 4px, #101d3a 4px 5px, transparent 5px 8px) bottom / 100% 6px no-repeat; padding-bottom: 12px }
+
+/* DB error page */
+.error-page { min-height: 100vh; display: grid; place-items: center; padding: 16px; position: relative; z-index: 1 }
+.fix-steps { text-align: left; font-size: 13px; line-height: 1.8; padding-left: 20px; color: var(--ink) }
+.fix-steps code { background: #eef2ff; padding: 1px 6px; border-radius: 5px; font-size: 12px }
+
+/* Mobile */
+.sidebar-scrim { display: none }
+@media (max-width: 900px) {
+    .topbar-search { display: none }
+    .sidebar.sidebar-open ~ .sidebar-scrim { display: block; position: fixed; inset: 0; background: rgba(16, 29, 58, .35); z-index: 40 }
+}
+@media (max-width: 600px) {
+    .filter-wrap .form-control, .filter-wrap .search-field { flex: 1 1 100%; width: 100% }
+    .button-row .btn { flex: 1 1 auto; justify-content: center }
+    .id-body { flex-direction: column; align-items: center; text-align: center }
+    .id-info dl { text-align: left }
+}
+
+@media print {
+    .tab-row, .filter-panel, .button-row, .page-title-row .btn, .topbar-search, .sidebar-scrim { display: none !important }
+    .id-card { box-shadow: none; border: 1px solid #999 }
+    .id-card header { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+    .panel { box-shadow: none; break-inside: avoid }
+}

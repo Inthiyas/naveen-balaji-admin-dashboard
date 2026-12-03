@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Receipt {{ payment.payment_id }} | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Payment receipt{% endblock %}
+{% block content %}
+<div class="receipt-actions">
+  <a class="btn btn-secondary" href="{% url 'payments' %}">← Payments</a>
+  {% if student %}<a class="btn btn-secondary" href="{% url 'student_detail' student.student_id %}">Student profile</a>{% endif %}
+  <button class="btn btn-primary" type="button" data-print>Print receipt ⤓</button>
+</div>
+<section class="receipt-card">
+  <div class="receipt-brand">
+    <span class="brand-mark">NB</span>
+    <div><h2>Naveen Balaji Institution</h2><p>OFFICIAL PAYMENT RECEIPT</p></div>
+    <span class="receipt-stamp">PAYMENT<br>RECEIVED</span>
+  </div>
+  <div class="receipt-rule"></div>
+  <div class="receipt-amount">
+    <small>AMOUNT RECEIVED</small>
+    <h1>₹{{ payment.amount|inr }}</h1>
+    <span class="badge badge-success">Recorded</span>
+  </div>
+  <div class="receipt-grid">
+    <div><small>RECEIPT NO.</small><b>{{ payment.payment_id }}</b></div>
+    <div><small>PAYMENT DATE</small><b>{{ payment.payment_date }}</b></div>
+    <div><small>STUDENT NAME</small><b>{{ payment.student_name }}</b></div>
+    <div><small>STUDENT ID</small><b>{{ payment.student_id }}</b></div>
+    <div><small>COURSE</small><b>{{ course.course_name|default:"—" }}</b></div>
+    <div><small>PAYMENT METHOD</small><b>{{ payment.method }}</b></div>
+    <div><small>REFERENCE</small><b>{{ payment.reference|default:"—" }}</b></div>
+    {% if student %}<div><small>BALANCE AFTER ALL PAYMENTS</small><b>₹{{ student.pending_balance|inr }}</b></div>{% endif %}
+  </div>
+  {% if payment.notes %}<p class="muted">Note: {{ payment.notes }}</p>{% endif %}
+  <div class="receipt-note"><b>Thank you.</b><p>This receipt confirms that the payment above was recorded in the Naveen Balaji Institution student management system.</p></div>
+  <div class="receipt-sign"><span>Authorised signatory</span></div>
+  <div class="receipt-footer">Generated electronically · {% now "j M Y, g:i A" %}</div>
+</section>
+{% endblock %}

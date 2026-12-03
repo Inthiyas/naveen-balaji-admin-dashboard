@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Admissions | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Admission management{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">ENROLMENT PIPELINE</div><h1>Admissions</h1><p class="muted">Every student-to-course admission, with approval status.</p></div>
+  <a class="btn btn-primary" href="{% url 'admission_add' %}">＋ Record admission</a>
+</div>
+
+<div class="tab-row">
+  <a class="tab{% if not status %} active{% endif %}" href="{% url 'admissions' %}">All</a>
+  {% for st in statuses %}
+  <a class="tab{% if status == st %} active{% endif %}" href="?status={{ st }}">{{ st }}{% for k, v in counts.items %}{% if k == st %} <span class="count-pill">{{ v }}</span>{% endif %}{% endfor %}</a>
+  {% endfor %}
+</div>
+
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Admission records <span class="count-pill">{{ admissions|length }}</span></h3><p class="muted">Newest first</p></div></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>ADMISSION NO.</th><th>STUDENT</th><th>COURSE</th><th>DATE</th><th>FEE</th><th>STATUS</th><th>CHANGE</th></tr></thead>
+    <tbody>
+    {% for a in admissions %}
+    <tr>
+      <td class="id-cell">{{ a.admission_number }}</td>
+      <td>{% if a.student_name != "Deleted student" %}<a href="{% url 'student_detail' a.student_id %}"><b>{{ a.student_name }}</b></a>{% else %}<b class="muted">{{ a.student_name }}</b>{% endif %}<small class="subline">{{ a.student_id }}</small></td>
+      <td>{{ a.course_name }}</td>
+      <td>{{ a.admission_date }}</td>
+      <td>₹{{ a.course_fee|inr:0 }}</td>
+      <td><span class="badge {% if a.status == 'Approved' %}badge-success{% elif a.status == 'Pending' %}badge-warning{% else %}badge-muted{% endif %}">{{ a.status }}</span></td>
+      <td>
+        <form method="post" action="{% url 'admission_status' a.admission_number %}" class="inline-form">{% csrf_token %}
+          <select name="status" class="form-control compact" data-autosubmit aria-label="Change status of {{ a.admission_number }}">
+            {% for st in statuses %}<option value="{{ st }}"{% if a.status == st %} selected{% endif %}>{{ st }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn btn-small btn-secondary">Save</button></noscript>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7"><div class="empty-state"><span>✦</span><b>No admissions here</b><p>Admissions are created automatically when you add a student.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

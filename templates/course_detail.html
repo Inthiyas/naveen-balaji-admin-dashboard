@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}{{ course.course_name }} | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Course details{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">{{ course.course_id }} · {{ course.status|upper }}</div><h1>{{ course.course_name }}</h1><p class="muted">{{ course.description|default:"Course roster and fee mapping." }}</p></div>
+  <div class="button-row">
+    <a class="btn btn-secondary" href="{% url 'courses' %}">← Courses</a>
+    <a class="btn btn-secondary" href="{% url 'course_edit' course.course_id %}">Edit ✎</a>
+    <a class="btn btn-primary" href="{% url 'student_add' %}?course={{ course.course_id|urlencode }}">＋ Enrol student</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-top"><span>Enrolled</span><span class="stat-icon blue">♙</span></div><div class="stat-value">{{ course.enrolled_count }}{% if course.capacity %}<small class="of"> / {{ course.capacity }}</small>{% endif %}</div><div class="stat-foot">{% if course.capacity %}{{ course.seats_left }} seat{{ course.seats_left|pluralize }} left{% else %}No seat limit{% endif %} · {{ course.active_count }} active</div>{% if course.fill_rate is not None %}<div class="meter"><i style="width:{{ course.fill_rate }}%"></i></div>{% endif %}</div>
+  <div class="stat-card"><div class="stat-top"><span>Fee</span><span class="stat-icon violet">▤</span></div><div class="stat-value money-value">₹{{ course.course_fee|inr:0 }}</div><div class="stat-foot">{{ course.duration|default:"—" }}{% if course.schedule %} · {{ course.schedule }}{% endif %}</div></div>
+  <div class="stat-card"><div class="stat-top"><span>Collected</span><span class="stat-icon green">₹</span></div><div class="stat-value money-value">₹{{ course.collected|inr:0 }}</div><div class="stat-foot">{{ course.collection_rate }}% of ₹{{ course.expected|inr:0 }}</div><div class="meter"><i style="width:{{ course.collection_rate }}%"></i></div></div>
+  <div class="stat-card"><div class="stat-top"><span>Pending</span><span class="stat-icon amber">◷</span></div><div class="stat-value money-value">₹{{ course.pending|inr:0 }}</div><div class="stat-foot">{% if course.instructor %}Instructor: {{ course.instructor }}{% else %}Outstanding fees{% endif %}</div></div>
+</div>
+
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Class roster <span class="count-pill">{{ roster|length }}</span></h3><p class="muted">Students mapped to this course and their balances</p></div><a class="btn btn-small btn-secondary" href="{% url 'students_export' %}?course={{ course.course_id|urlencode }}">⤓ Export roster</a></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>STUDENT</th><th>PHONE</th><th>JOINED</th><th>FEE PROGRESS</th><th>PENDING</th><th>STATUS</th></tr></thead>
+    <tbody>
+    {% for s in roster %}
+    <tr><td><a class="person-cell" href="{% url 'student_detail' s.student_id %}"><span class="person-avatar">{{ s.full_name|initials }}</span><div><b>{{ s.full_name }}</b><small>{{ s.student_id }}</small></div></a></td><td>{{ s.phone }}</td><td>{{ s.admission_date }}</td><td class="progress-cell"><span class="meter thin"><i style="width:{{ s.paid_percent }}%"></i></span><small>{{ s.paid_percent }}%</small></td><td>{% if s.pending_balance > 0 %}<span class="pending-cell">₹{{ s.pending_balance|inr:0 }}</span>{% else %}<span class="fee-chip fee-paid">Paid</span>{% endif %}</td><td><span class="badge {% if s.status == 'Active' %}badge-success{% else %}badge-muted{% endif %}">{{ s.status }}</span></td></tr>
+    {% empty %}
+    <tr><td colspan="6"><div class="empty-state"><span>♙</span><b>No students yet</b><p>Enrol the first student in this course.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+{% if course.enrolled_count == 0 %}
+<section class="panel danger-zone">
+  <div><b>Delete this course</b><p class="muted">Only possible while no students or admissions are linked to it.</p></div>
+  <form method="post" action="{% url 'course_delete' course.course_id %}" data-confirm="Delete {{ course.course_name }} permanently?">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete course</button></form>
+</section>
+{% endif %}
+{% endblock %}

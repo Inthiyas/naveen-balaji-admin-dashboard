@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Students | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Student management{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">RECORDS & ENROLMENT</div><h1>Students</h1><p class="muted">Search, filter and manage student profiles and fee balances.</p></div>
+  <div class="button-row">
+    <a class="btn btn-secondary" href="{% url 'students_export' %}?{{ query }}">⤓ Export CSV</a>
+    <a class="btn btn-primary" href="{% url 'student_add' %}">＋ Add student</a>
+  </div>
+</div>
+
+<form class="filter-panel filter-wrap" method="get">
+  <div class="search-field"><span>⌕</span><input name="q" value="{{ filters.q }}" placeholder="Name, ID, email, phone or city…" aria-label="Search students"></div>
+  <select class="form-control" name="course" aria-label="Course">
+    <option value="">All courses</option>
+    {% for c in courses %}<option value="{{ c.course_id }}"{% if filters.course == c.course_id %} selected{% endif %}>{{ c.course_name }}</option>{% endfor %}
+  </select>
+  <select class="form-control" name="status" aria-label="Status">
+    <option value="">Any status</option>
+    <option value="Active"{% if filters.status == "Active" %} selected{% endif %}>Active</option>
+    <option value="Inactive"{% if filters.status == "Inactive" %} selected{% endif %}>Inactive</option>
+    <option value="Completed"{% if filters.status == "Completed" %} selected{% endif %}>Completed</option>
+    <option value="Dropped"{% if filters.status == "Dropped" %} selected{% endif %}>Dropped</option>
+  </select>
+  <select class="form-control" name="fee" aria-label="Fee status">
+    <option value="">Any fee status</option>
+    <option value="Paid"{% if filters.fee == "Paid" %} selected{% endif %}>Fully paid</option>
+    <option value="Partial"{% if filters.fee == "Partial" %} selected{% endif %}>Partly paid</option>
+    <option value="Unpaid"{% if filters.fee == "Unpaid" %} selected{% endif %}>Not paid</option>
+  </select>
+  <input class="form-control" type="date" name="from" value="{{ filters.from }}" aria-label="Admitted from" title="Admitted from">
+  <input class="form-control" type="date" name="to" value="{{ filters.to }}" aria-label="Admitted to" title="Admitted to">
+  <button class="btn btn-secondary" type="submit">Filter</button>
+  <a class="text-link" href="{% url 'students' %}">Reset</a>
+</form>
+
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Students <span class="count-pill">{{ total }}</span></h3><p class="muted">Page {{ page }} of {{ pages }}</p></div></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>STUDENT</th><th>COURSE</th><th>ADMISSION</th><th>FEE PROGRESS</th><th>PENDING</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+    <tr>
+      <td><a class="person-cell" href="{% url 'student_detail' s.student_id %}"><span class="person-avatar">{{ s.full_name|initials }}</span><div><b>{{ s.full_name }}</b><small>{{ s.student_id }} · {{ s.email }}</small></div></a></td>
+      <td>{{ s.course_name }}</td>
+      <td>{{ s.admission_date }}</td>
+      <td class="progress-cell"><span class="meter thin"><i style="width:{{ s.paid_percent }}%"></i></span><small>₹{{ s.total_paid|inr:0 }} of ₹{{ s.course_fee|inr:0 }}</small></td>
+      <td>{% if s.pending_balance > 0 %}<span class="pending-cell">₹{{ s.pending_balance|inr:0 }}</span>{% else %}<span class="fee-chip fee-paid">Paid</span>{% endif %}</td>
+      <td><span class="badge {% if s.status == 'Active' %}badge-success{% elif s.status == 'Completed' %}badge-info{% elif s.status == 'Dropped' %}badge-danger{% else %}badge-muted{% endif %}">{{ s.status }}</span></td>
+      <td><div class="action-group">
+        <a class="icon-action" title="View" href="{% url 'student_detail' s.student_id %}">↗</a>
+        {% if s.pending_balance > 0 %}<a class="icon-action" title="Record payment" href="{% url 'payment_add' %}?student={{ s.student_id|urlencode }}">₹</a>{% endif %}
+        <a class="icon-action" title="Edit" href="{% url 'student_edit' s.student_id %}">✎</a>
+        <form method="post" action="{% url 'student_delete' s.student_id %}" data-confirm="Delete {{ s.full_name }}? Payment history will be kept.">{% csrf_token %}<button class="icon-action danger-action" title="Delete" type="submit">×</button></form>
+      </div></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7"><div class="empty-state"><span>♙</span><b>No matching students</b><p>Try changing your filters or add a student.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if page > 1 %}<a class="btn btn-small btn-secondary" href="?{{ query }}&page={{ page|add:'-1' }}">← Previous</a>{% endif %}
+    <span>Page {{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-small btn-secondary" href="?{{ query }}&page={{ page|add:'1' }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

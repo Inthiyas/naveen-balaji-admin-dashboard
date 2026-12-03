@@ -1,0 +1,25 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Database unavailable | Naveen Balaji Institution</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/extra.css' %}">
+</head>
+<body class="login-body">
+  <main class="error-page">
+    <div class="login-card">
+      <div class="login-symbol">!</div>
+      <span class="eyebrow">DATABASE UNAVAILABLE</span>
+      <h2>Can't reach MongoDB</h2>
+      <p class="muted">The portal couldn't connect to the local MongoDB server. Start it and refresh this page.</p>
+      <ol class="fix-steps">
+        <li>Open an <b>administrator</b> terminal and run <code>net start MongoDB</code></li>
+        <li>Check <code>MONGODB_URI</code> in <code>.env</code> (default <code>mongodb://127.0.0.1:27017/</code>)</li>
+        <li>Refresh this page</li>
+      </ol>
+      <a class="btn btn-primary btn-wide" href="">Try again ↻</a>
+    </div>
+  </main>
+</body>
+</html>

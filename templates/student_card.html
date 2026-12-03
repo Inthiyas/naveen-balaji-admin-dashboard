@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}ID card · {{ student.full_name }}{% endblock %}
+{% block page_heading %}Student ID card{% endblock %}
+{% block content %}
+<div class="receipt-actions">
+  <a class="btn btn-secondary" href="{% url 'student_detail' student.student_id %}">← Profile</a>
+  <button class="btn btn-primary" type="button" data-print>Print ID card ⤓</button>
+</div>
+<div class="id-card-stage">
+  <article class="id-card">
+    <header><span class="brand-mark">NB</span><div><b>Naveen Balaji Institution</b><small>STUDENT IDENTITY CARD</small></div></header>
+    <div class="id-body">
+      <div class="id-photo">{{ student.full_name|slice:":1"|upper }}</div>
+      <div class="id-info">
+        <h2>{{ student.full_name }}</h2>
+        <p class="id-course">{{ course.course_name|default:student.course_name }}</p>
+        <dl>
+          <dt>ID</dt><dd>{{ student.student_id }}</dd>
+          <dt>Joined</dt><dd>{{ student.admission_date }}</dd>
+          {% if course.duration %}<dt>Duration</dt><dd>{{ course.duration }}</dd>{% endif %}
+          <dt>Phone</dt><dd>{{ student.phone }}</dd>
+          {% if student.guardian_phone %}<dt>Emergency</dt><dd>{{ student.guardian_phone }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+    <footer><span class="id-barcode" aria-hidden="true">{{ student.student_id }}</span><span class="badge {% if student.status == 'Active' %}badge-success{% else %}badge-muted{% endif %}">{{ student.status }}</span></footer>
+  </article>
+</div>
+{% endblock %}

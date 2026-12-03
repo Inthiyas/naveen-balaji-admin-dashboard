@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}{{ student.full_name }} | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Student profile{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">STUDENT PROFILE · {{ student.student_id }}</div><h1>{{ student.full_name }}</h1><p class="muted">Profile, fees, admissions and full history.</p></div>
+  <div class="button-row">
+    <a class="btn btn-secondary" href="{% url 'students' %}">← Back</a>
+    <a class="btn btn-secondary" href="{% url 'student_card' student.student_id %}">▣ ID card</a>
+    <a class="btn btn-primary" href="{% url 'student_edit' student.student_id %}">Edit ✎</a>
+  </div>
+</div>
+
+<div class="profile-layout">
+  <section class="panel profile-card">
+    <div class="profile-hero">
+      <span class="profile-avatar">{{ student.full_name|initials }}</span>
+      <div><h2>{{ student.full_name }}</h2>
+        <span class="badge {% if student.status == 'Active' %}badge-success{% elif student.status == 'Completed' %}badge-info{% elif student.status == 'Dropped' %}badge-danger{% else %}badge-muted{% endif %}">{{ student.status }}</span>
+        <span class="fee-chip fee-{{ student.fee_status|lower }}">{{ student.fee_status }}</span>
+      </div>
+    </div>
+    <div class="detail-grid">
+      <div><small>STUDENT ID</small><b>{{ student.student_id }}</b></div>
+      <div><small>COURSE</small><b>{% if course %}<a class="text-link" href="{% url 'course_detail' course.course_id %}">{{ course.course_name }}</a>{% else %}{{ student.course_name }}{% endif %}</b></div>
+      <div><small>EMAIL</small><b><a class="text-link" href="mailto:{{ student.email }}">{{ student.email }}</a></b></div>
+      <div><small>PHONE</small><b><a class="text-link" href="tel:{{ student.phone }}">{{ student.phone }}</a></b></div>
+      <div><small>DATE OF BIRTH</small><b>{{ student.date_of_birth|default:"—" }}</b></div>
+      <div><small>GENDER</small><b>{{ student.gender|default:"—" }}</b></div>
+      <div><small>GUARDIAN</small><b>{{ student.guardian_name|default:"—" }}{% if student.guardian_phone %} · {{ student.guardian_phone }}{% endif %}</b></div>
+      <div><small>CITY</small><b>{{ student.city|default:"—" }}</b></div>
+      <div><small>ADMISSION DATE</small><b>{{ student.admission_date }}</b></div>
+      <div><small>ADDRESS</small><b>{{ student.address|default:"—" }}</b></div>
+    </div>
+  </section>
+  <section class="panel balance-card">
+    <div class="eyebrow">FEE SUMMARY</div>
+    <div class="ring" style="--p:{{ student.paid_percent }}"><div><b>{{ student.paid_percent }}%</b><small>paid</small></div></div>
+    <div class="balance-line"><span>Course fee</span><b>₹{{ student.course_fee|inr }}</b></div>
+    <div class="balance-line"><span>Total paid ({{ student.payment_count }})</span><b class="paid-cell">₹{{ student.total_paid|inr }}</b></div>
+    <div class="balance-line balance-total"><span>Pending balance</span><b>₹{{ student.pending_balance|inr }}</b></div>
+    {% if student.pending_balance > 0 %}
+    <a class="btn btn-primary btn-wide" href="{% url 'payment_add' %}?student={{ student.student_id|urlencode }}">＋ Record a payment</a>
+    {% else %}
+    <div class="notice success">All fees paid ✓</div>
+    {% endif %}
+  </section>
+</div>
+
+<div class="content-grid">
+  <section class="panel table-panel wide-panel">
+    <div class="panel-heading"><div><h3>Payment history</h3><p class="muted">Every transaction for this student</p></div></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>RECEIPT</th><th>DATE</th><th>METHOD</th><th>REFERENCE</th><th>AMOUNT</th><th></th></tr></thead>
+      <tbody>
+      {% for p in payments %}
+      <tr><td class="id-cell">{{ p.payment_id }}</td><td>{{ p.payment_date }}</td><td>{{ p.method }}</td><td>{{ p.reference|default:"—" }}</td><td class="paid-cell">₹{{ p.amount|inr }}</td><td><a class="text-link" href="{% url 'receipt' p.payment_id %}">Receipt →</a></td></tr>
+      {% empty %}
+      <tr><td colspan="6" class="muted">No payments yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h3>Timeline</h3><p class="muted">Admissions and payments</p></div></div>
+    <ul class="activity-feed">
+      {% for e in timeline %}
+      <li class="act-{{ e.kind }}"><i></i><div><b>{{ e.title }}</b><small>{{ e.when }} · {{ e.detail }}</small></div></li>
+      {% empty %}
+      <li class="empty-inline">Nothing yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h3>Admissions</h3><p class="muted">Course admissions mapped to this student</p></div><a class="btn btn-small btn-secondary" href="{% url 'admission_add' %}?student={{ student.student_id|urlencode }}">＋ Add admission</a></div>
+  <div class="table-scroll"><table>
+    <thead><tr><th>ADMISSION NO.</th><th>COURSE</th><th>DATE</th><th>FEE</th><th>STATUS</th><th>NOTES</th></tr></thead>
+    <tbody>
+    {% for a in admissions %}
+    <tr><td class="id-cell">{{ a.admission_number }}</td><td>{{ a.course_name }}</td><td>{{ a.admission_date }}</td><td>₹{{ a.course_fee|inr:0 }}</td><td><span class="badge {% if a.status == 'Approved' %}badge-success{% elif a.status == 'Pending' %}badge-warning{% else %}badge-muted{% endif %}">{{ a.status }}</span></td><td class="muted">{{ a.notes|default:"—" }}</td></tr>
+    {% empty %}
+    <tr><td colspan="6" class="muted">No admissions recorded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

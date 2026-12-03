@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Activity log | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Activity log{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">AUDIT TRAIL</div><h1>Activity log</h1><p class="muted">The latest 200 changes made in the portal.</p></div>
+</div>
+<div class="tab-row">
+  <a class="tab{% if not entity %} active{% endif %}" href="{% url 'activity' %}">All</a>
+  <a class="tab{% if entity == 'student' %} active{% endif %}" href="?entity=student">Students</a>
+  <a class="tab{% if entity == 'course' %} active{% endif %}" href="?entity=course">Courses</a>
+  <a class="tab{% if entity == 'admission' %} active{% endif %}" href="?entity=admission">Admissions</a>
+  <a class="tab{% if entity == 'payment' %} active{% endif %}" href="?entity=payment">Payments</a>
+  <a class="tab{% if entity == 'auth' %} active{% endif %}" href="?entity=auth">Sign-ins</a>
+</div>
+<section class="panel">
+  <ul class="activity-feed large">
+    {% for a in activity %}
+    <li class="act-{{ a.entity }}"><i></i><div><b>{{ a.summary }}</b><small>{{ a.created_at }} · {{ a.action }} · {{ a.entity_id }} · by {{ a.user }}</small></div></li>
+    {% empty %}
+    <li class="empty-inline">No activity recorded yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

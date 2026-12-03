@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load inr %}
+{% block title %}Courses | Naveen Balaji Institution{% endblock %}
+{% block page_heading %}Course catalogue{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><div class="eyebrow">LEARNING PROGRAMMES</div><h1>Courses</h1><p class="muted">Seats, fees and revenue for each course.</p></div>
+  <a class="btn btn-primary" href="{% url 'course_add' %}">＋ Add course</a>
+</div>
+<div class="course-grid">
+  {% for c in courses %}
+  <article class="course-card">
+    <div class="course-card-top"><span class="course-icon">▤</span><span class="badge {% if c.status == 'Active' %}badge-success{% else %}badge-muted{% endif %}">{{ c.status }}</span></div>
+    <div class="eyebrow">{{ c.course_id }}{% if c.instructor %} · {{ c.instructor }}{% endif %}</div>
+    <h3><a href="{% url 'course_detail' c.course_id %}">{{ c.course_name }}</a></h3>
+    <p class="muted course-description">{{ c.description|default:"A learning programme offered by Naveen Balaji Institution." }}</p>
+    <div class="course-meta">
+      <div><small>DURATION</small><b>{{ c.duration|default:"—" }}</b></div>
+      <div><small>COURSE FEE</small><b>₹{{ c.course_fee|inr:0 }}</b></div>
+    </div>
+    <div class="mini-stats">
+      <div><small>Collected</small><b class="paid-cell">₹{{ c.collected|inr:0 }}</b></div>
+      <div><small>Pending</small><b class="pending-cell">₹{{ c.pending|inr:0 }}</b></div>
+    </div>
+    <span class="meter thin" title="{{ c.collection_rate }}% collected"><i style="width:{{ c.collection_rate }}%"></i></span>
+    <div class="course-bottom">
+      <span>♙ {{ c.enrolled_count }}{% if c.capacity %} / {{ c.capacity }}{% endif %} student{{ c.enrolled_count|pluralize }}{% if c.seats_left == 0 and c.capacity %} · <b class="pending-cell">Full</b>{% endif %}</span>
+      <a class="text-link" href="{% url 'course_detail' c.course_id %}">Open →</a>
+    </div>
+  </article>
+  {% empty %}
+  <div class="panel empty-state"><span>▤</span><b>No courses yet</b><p>Add a course before registering students.</p><a class="btn btn-primary" href="{% url 'course_add' %}">Add first course</a></div>
+  {% endfor %}
+</div>
+{% endblock %}
